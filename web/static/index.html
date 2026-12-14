@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentinel AI — Traffic monitoring</title>
+  <meta name="description" content="Upload traffic footage. Sentinel tracks vehicles, marks stop-line crossings, and checks riders for helmets.">
+  <meta name="theme-color" content="#06080f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306080f'/%3E%3Ccircle cx='16' cy='10' r='3' fill='%23ff5d73'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffc857'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%237af0ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css?v=3">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <header class="nav">
+    <a class="logo" href="#top">Sentinel <span>AI</span></a>
+    <nav>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#analyze">Analyze</a>
+    </nav>
+    <a class="btn btn-small" href="#analyze">Open console</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Local traffic monitoring</p>
+        <h1>Watch the lane. Flag the moment. Leave the decision to a person.</h1>
+        <p class="lede">
+          Upload a road video. Sentinel tracks cars, bikes, buses, and trucks, marks a stop line you place, and checks riders for helmets. Every flag is a candidate, not a fine.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#analyze">Upload footage</a>
+          <a class="btn btn-ghost" href="#capabilities">What it looks for</a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>On this computer</dt><dd>Footage stays local</dd></div>
+          <div><dt>Three checks</dt><dd>Line, direction, helmet</dd></div>
+          <div><dt>Evidence</dt><dd>Annotated video and CSV</dd></div>
+        </dl>
+      </div>
+
+      <div class="hud" aria-hidden="true">
+        <div class="hud-bar">
+          <span>CAM 01 · APPROACH</span>
+          <span class="live">Scan</span>
+        </div>
+        <div class="road">
+          <span class="car car-a"></span>
+          <span class="car car-b"></span>
+          <span class="car car-c"></span>
+          <span class="stop-line"></span>
+        </div>
+        <div class="hud-tags">
+          <span>Stop line</span>
+          <span>Helmet</span>
+          <span>Track ID</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Capabilities</p>
+        <h2>Four signals from one video pass.</h2>
+      </div>
+      <div class="cards">
+        <article>
+          <p class="index">01</p>
+          <h3>Vehicle tracks</h3>
+          <p>Cars, motorcycles, buses, trucks, and bicycles keep a temporary ID while they move through the frame.</p>
+        </article>
+        <article>
+          <p class="index">02</p>
+          <h3>Stop line</h3>
+          <p>A crossing is logged when the wheels pass the finite line you set. The system does not know if the signal was red.</p>
+        </article>
+        <article>
+          <p class="index">03</p>
+          <h3>Wrong way</h3>
+          <p>Optional. A vehicle moving against the direction you configure is marked as a candidate, not a confirmed offence.</p>
+        </article>
+        <article>
+          <p class="index">04</p>
+          <h3>Helmet</h3>
+          <p>Rider heads are checked above a bike and on people in the lane. A missing helmet is logged only after several agreeing frames.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="analyze" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Console</p>
+        <h2>Upload a clip and run it here.</h2>
+      </div>
+
+      <div class="console">
+        <form id="analyze-form">
+          <div class="controls">
+            <label class="field">
+              <span>Vehicle confidence <b id="confidence-value">0.35</b></span>
+              <input id="confidence" type="range" min="0.10" max="0.90" step="0.05" value="0.35">
+            </label>
+            <label class="switch"><input id="stop-enabled" type="checkbox" checked> Stop-line check</label>
+            <label class="switch"><input id="wrong-enabled" type="checkbox"> Wrong-way check</label>
+            <label class="switch"><input id="helmet-enabled" type="checkbox" checked> Helmet check</label>
+            <label class="switch"><input id="require-bike" type="checkbox"> Only flag a missing helmet on a detected motorcycle or bicycle</label>
+
+            <details>
+              <summary>Stop-line position</summary>
+              <div class="line-grid">
+                <label>Start x <input id="x1" type="number" min="0" max="1" step="0.01" value="0.10"></label>
+                <label>Start y <input id="y1" type="number" min="0" max="1" step="0.01" value="0.72"></label>
+                <label>End x <input id="x2" type="number" min="0" max="1" step="0.01" value="0.90"></label>
+                <label>End y <input id="y2" type="number" min="0" max="1" step="0.01" value="0.72"></label>
+              </div>
+              <p class="hint">Coordinates are fractions of the frame. y grows downward. Set these before you choose the video.</p>
+            </details>
+          </div>
+
+          <label class="drop" id="drop">
+            <input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,.mkv,.avi,.mov,.mp4">
+            <span class="drop-kicker">Choose a road video</span>
+            <strong id="file-label">MP4, MOV, AVI, or MKV</strong>
+            <span class="drop-note">Selecting a file starts the analysis on this computer.</span>
+          </label>
+          <button class="btn" id="run" type="submit">Analyze video</button>
+          <p class="form-error" id="form-error" hidden></p>
+
+          <div class="results" id="results" hidden>
+          <div class="progress-wrap">
+            <div class="progress" id="progress"><span id="progress-bar"></span></div>
+            <p id="status">Waiting</p>
+          </div>
+          <div id="warnings"></div>
+          <img id="preview" alt="Latest processed frame" hidden>
+          <div class="metrics" id="metrics" hidden></div>
+          <div id="table-wrap" hidden>
+            <div class="table-head">
+              <h3>Candidate events</h3>
+              <a id="csv-link" href="#">Download CSV</a>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Frame</th>
+                    <th>Track</th>
+                    <th>Rule</th>
+                    <th>Class</th>
+                    <th>Conf.</th>
+                    <th>Still</th>
+                  </tr>
+                </thead>
+                <tbody id="event-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <video id="player" controls playsinline hidden></video>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Sentinel AI is a review assistant. Do not issue a penalty from these flags alone.</p>
+  </footer>
+  <script src="/app.js?v=3"></script>
+</body>
+</html>

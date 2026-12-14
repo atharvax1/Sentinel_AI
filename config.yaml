@@ -1,0 +1,45 @@
+model: yolov8n.pt
+confidence: 0.35
+image_size: 640
+vehicle_classes:
+  - car
+  - motorcycle
+  - bus
+  - truck
+  - bicycle
+
+# Normalized coordinates (0.0–1.0); adjust for each camera.
+stop_line:
+  enabled: true
+  x1: 0.10
+  y1: 0.72
+  x2: 0.90
+  y2: 0.72
+
+wrong_way:
+  enabled: false
+  # Expected direction in image coordinates. Example: traffic moving left-to-right.
+  expected_dx: 1.0
+  expected_dy: 0.0
+  min_pixels: 18
+  cosine_threshold: -0.25
+
+# Ignore short movements to reduce jitter-based false positives.
+min_track_history: 5
+event_cooldown_seconds: 8
+# A vehicle must be this many pixels clear of the stop line before a side counts.
+line_clear_pixels: 3
+
+helmet:
+  enabled: true
+  # Downloaded on first run when this file is missing. Trained for rider heads on CCTV.
+  model: models/helmet_yolov8n.pt
+  url: https://huggingface.co/sharathhhhh/safetyHelmet-detection-yolov8/resolve/main/best.pt
+  confidence: 0.35
+  violation_confidence: 0.45
+  image_size: 960
+  confirm_frames: 3
+  confirm_window: 8
+  min_person_height: 36
+  # Leave false when riders are often detected as a person instead of a motorcycle.
+  require_two_wheeler: false
